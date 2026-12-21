@@ -1,0 +1,67 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag, for example v0.1.0'
+        required: true
+        default: 'v0.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build debug APK
+        run: gradle assembleDebug
+
+      - name: Upload debug APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shunno-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish debug APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${VERSION_INPUT:-v0.1.0}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          cp app/build/outputs/apk/debug/app-debug.apk shunno.apk
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" shunno.apk --clobber
+          else
+            gh release create "$TAG" shunno.apk \
+              --target "$GITHUB_SHA" \
+              --title "SHUNNO Android $TAG" \
+              --notes "First test build of the SHUNNO Android app. Download shunno.apk, allow install from this browser, then open the app." \
+              --latest
+          fi

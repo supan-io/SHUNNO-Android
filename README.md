@@ -1,2 +1,47 @@
-# SHUNNO-Android
-SHUNNO Android app. Native Kotlin app with local chat storage.
+# SHUNNO Android
+
+Stage 1 Android app for SHUNNO. Native Kotlin app with local chat storage.
+
+The web app in `supan-io/SHUNNO` is not changed by this project.
+
+## What Stage 1 does
+
+- Google login through Supabase in a browser tab. It returns through `shunno://auth-callback`.
+- Chat through the existing `https://shunno-delta.vercel.app/api/chat` endpoint. One request per message.
+- Chats are saved in a local SQLite database on the phone.
+- No AI keys are in the app. No tracker calls are made. No chat is saved on the server by this app.
+- Old chats open offline. New AI replies need internet.
+
+## Download
+
+Get the latest test APK here:
+
+https://github.com/supan-io/SHUNNO-Android/releases/latest/download/shunno.apk
+
+The release APK is a debug build for testing. Allow "install unknown apps" for your browser when Android asks.
+
+## One-time Supabase setup
+
+1. Open your Supabase project dashboard.
+2. Go to **Authentication** -> **URL Configuration**.
+3. Add this to **Redirect URLs**:
+   `shunno://auth-callback`
+4. Save.
+
+The existing site URL and Google login setup do not need to change.
+
+## Build
+
+Use JDK 17, Android SDK 34, and Gradle 8.7. Then run:
+
+```bash
+gradle assembleDebug
+```
+
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+GitHub Actions builds a debug APK on each push. To publish a new test APK, run the **Build Android APK** workflow manually with a new version value, or push a tag such as `v0.1.1`. The workflow uploads the APK as the release asset `shunno.apk`.
+
+## Signing
+
+Stage 1 releases use the debug signing key for testing. Before public release, create a release keystore and store it in GitHub Secrets. Never commit a keystore or password to this repo.
