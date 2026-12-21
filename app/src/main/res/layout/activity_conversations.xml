@@ -104,25 +104,44 @@
                 android:id="@+id/notebookButton"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_marginEnd="8dp"
+                android:layout_height="50dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
                 android:text="Notebook"
                 android:textAllCaps="false"
-                android:textSize="15sp"
-                app:cornerRadius="16dp" />
+                android:textSize="13sp"
+                app:cornerRadius="14dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/videoButton"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_marginStart="8dp"
+                android:layout_height="50dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
                 android:text="Video"
                 android:textAllCaps="false"
-                android:textSize="15sp"
-                app:cornerRadius="16dp" />
+                android:textSize="13sp"
+                app:cornerRadius="14dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/filesButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:text="Files"
+                android:textAllCaps="false"
+                android:textSize="13sp"
+                app:cornerRadius="14dp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton

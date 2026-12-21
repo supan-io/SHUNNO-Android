@@ -56,6 +56,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.FilesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".ui.ChatActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

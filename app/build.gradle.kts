@@ -11,8 +11,8 @@ android {
         applicationId = "com.shunno.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "0.1.5"
+        versionCode = 6
+        versionName = "0.1.6"
     }
 
     buildTypes {
@@ -46,4 +46,5 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
+    implementation("androidx.documentfile:documentfile:1.0.1")
 }
