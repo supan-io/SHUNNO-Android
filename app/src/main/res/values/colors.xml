@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="shunno_bg">#F8FCFF</color>
+    <color name="shunno_surface">#E9FBFB</color>
+    <color name="shunno_text">#176D70</color>
+    <color name="shunno_muted">#72999A</color>
+    <color name="shunno_accent">#42CFC4</color>
+    <color name="shunno_bubble_ai">#DFFFFC</color>
+    <color name="shunno_stroke">#CDEFEF</color>
+    <color name="shunno_composer">#EFFAFB</color>
+    <color name="shunno_error">#B00020</color>
+    <color name="shunno_error_bg">#FDECEC</color>
+    <color name="white">#FFFFFF</color>
+    <color name="ic_launcher_background">#176D70</color>
+</resources>
