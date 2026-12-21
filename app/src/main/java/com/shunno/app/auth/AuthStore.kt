@@ -24,21 +24,18 @@ class AuthStore(context: Context) {
 
     fun isExpired(): Boolean = getExpiresAt() <= System.currentTimeMillis() + 60_000L
 
-    fun savePkce(state: String, verifier: String) {
+    fun saveVerifier(verifier: String) {
         prefs.edit()
-            .putString(KEY_OAUTH_STATE, state)
             .putString(KEY_OAUTH_VERIFIER, verifier)
             .apply()
     }
 
-    fun consumeVerifier(state: String?): String? {
-        val savedState = prefs.getString(KEY_OAUTH_STATE, null)
+    fun consumeVerifier(): String? {
         val verifier = prefs.getString(KEY_OAUTH_VERIFIER, null)
         prefs.edit()
-            .remove(KEY_OAUTH_STATE)
             .remove(KEY_OAUTH_VERIFIER)
             .apply()
-        return if (savedState != null && savedState == state) verifier else null
+        return verifier
     }
 
     fun saveSession(
@@ -67,7 +64,6 @@ class AuthStore(context: Context) {
             .remove(KEY_USER_ID)
             .remove(KEY_EMAIL)
             .remove(KEY_NAME)
-            .remove(KEY_OAUTH_STATE)
             .remove(KEY_OAUTH_VERIFIER)
             .apply()
     }
@@ -79,7 +75,6 @@ class AuthStore(context: Context) {
         const val KEY_USER_ID = "user_id"
         const val KEY_EMAIL = "email"
         const val KEY_NAME = "name"
-        const val KEY_OAUTH_STATE = "oauth_state"
         const val KEY_OAUTH_VERIFIER = "oauth_verifier"
     }
 }

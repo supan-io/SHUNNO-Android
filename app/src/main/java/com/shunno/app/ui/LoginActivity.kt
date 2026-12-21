@@ -69,10 +69,9 @@ class LoginActivity : AppCompatActivity() {
 
         handlingCallback = true
         setBusy(true)
-        val state = data.getQueryParameter("state")
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
-                oauth.exchangeCode(code, state)
+                oauth.exchangeCode(code)
             }
             handlingCallback = false
             result.onSuccess {

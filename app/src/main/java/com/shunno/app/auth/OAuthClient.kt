@@ -25,21 +25,21 @@ class OAuthClient(private val store: AuthStore) {
             MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)),
             Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING
         )
-        val state = randomUrlSafe(24)
-        store.savePkce(state, verifier)
+        // Supabase Auth uses the OAuth state value on its server. Do not send a
+        // custom state here. PKCE binds this login attempt to this app.
+        store.saveVerifier(verifier)
 
         return Uri.parse("${Config.SUPABASE_URL}/auth/v1/authorize").buildUpon()
             .appendQueryParameter("provider", "google")
             .appendQueryParameter("redirect_to", Config.REDIRECT_URI)
             .appendQueryParameter("code_challenge", challenge)
             .appendQueryParameter("code_challenge_method", "s256")
-            .appendQueryParameter("state", state)
             .build()
             .toString()
     }
 
-    fun exchangeCode(code: String, state: String?): Result<Unit> {
-        val verifier = store.consumeVerifier(state)
+    fun exchangeCode(code: String): Result<Unit> {
+        val verifier = store.consumeVerifier()
             ?: return Result.failure(IllegalStateException("Login session expired. Go back and try again."))
 
         return try {
