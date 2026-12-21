@@ -58,6 +58,9 @@ class ConversationsActivity : AppCompatActivity() {
         findViewById<View>(R.id.newChatButton).setOnClickListener {
             openChat(-1L)
         }
+        findViewById<View>(R.id.notebookButton).setOnClickListener {
+            startActivity(Intent(this, NotesActivity::class.java))
+        }
         logoutButton.setOnClickListener {
             logoutButton.isEnabled = false
             logout()

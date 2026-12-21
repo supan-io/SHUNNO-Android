@@ -41,14 +41,32 @@ class ChatDatabase(context: Context) : SQLiteOpenHelper(
         )
         db.execSQL("CREATE INDEX idx_conversations_user ON conversations(user_id, updated_at)")
         db.execSQL("CREATE INDEX idx_messages_conversation ON messages(conversation_id, id)")
+        db.execSQL(CREATE_NOTES)
+        db.execSQL(CREATE_NOTES_INDEX)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Stage 1 has one schema version.
+        if (oldVersion < 2) {
+            db.execSQL(CREATE_NOTES)
+            db.execSQL(CREATE_NOTES_INDEX)
+        }
     }
 
     private companion object {
         const val DATABASE_NAME = "shunno_chats.db"
-        const val DATABASE_VERSION = 1
+        const val DATABASE_VERSION = 2
+
+        val CREATE_NOTES = """
+            CREATE TABLE IF NOT EXISTS notes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id TEXT NOT NULL,
+                content TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL
+            )
+        """.trimIndent()
+
+        const val CREATE_NOTES_INDEX =
+            "CREATE INDEX IF NOT EXISTS idx_notes_user ON notes(user_id, updated_at)"
     }
 }

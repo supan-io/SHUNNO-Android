@@ -18,3 +18,10 @@ data class HistoryItem(
     val role: String,
     val content: String
 )
+
+data class Note(
+    val id: Long,
+    val content: String,
+    val createdAt: Long,
+    val updatedAt: Long
+)
