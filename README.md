@@ -7,6 +7,7 @@ The web app in `supan-io/SHUNNO` is not changed by this project.
 ## What Stage 1 does
 
 - Google login through Supabase in a browser tab. It returns through `shunno://auth-callback`.
+- Email login inside the app with a 6-digit code from Supabase Auth OTP. No browser opens.
 - Chat through the existing `https://shunno-delta.vercel.app/api/chat` endpoint. One request per message.
 - Chats are saved in a local SQLite database on the phone.
 - No AI keys are in the app. No tracker calls are made. No chat is saved on the server by this app.
@@ -27,6 +28,13 @@ The release APK is a debug build for testing. Allow "install unknown apps" for y
 3. Add this to **Redirect URLs**:
    `shunno://auth-callback`
 4. Save.
+
+For email login, also check these settings:
+
+1. Go to **Authentication** -> **Providers** and make sure **Email** is enabled.
+2. Go to **Authentication** -> **Email Templates** and open **Magic Link** and **Confirm signup**.
+   Add `{{ .Token }}` to the email body, for example: `Your SHUNNO code is {{ .Token }}`.
+   Without this, the email has only a link and no 6-digit code.
 
 The existing site URL and Google login setup do not need to change.
 

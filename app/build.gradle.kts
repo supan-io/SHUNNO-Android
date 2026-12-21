@@ -11,15 +11,15 @@ android {
         applicationId = "com.shunno.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.1.2"
+        versionCode = 3
+        versionName = "0.1.3"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
+                getDefaultProguardFile("proguard-rules-and-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
