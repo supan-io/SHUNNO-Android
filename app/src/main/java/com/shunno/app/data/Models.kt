@@ -25,3 +25,12 @@ data class Note(
     val createdAt: Long,
     val updatedAt: Long
 )
+
+data class Video(
+    val id: Long,
+    val uri: String,
+    val name: String,
+    val durationMs: Long,
+    val sizeBytes: Long,
+    val createdAt: Long
+)

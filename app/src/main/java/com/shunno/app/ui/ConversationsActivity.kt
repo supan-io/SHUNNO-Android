@@ -61,6 +61,9 @@ class ConversationsActivity : AppCompatActivity() {
         findViewById<View>(R.id.notebookButton).setOnClickListener {
             startActivity(Intent(this, NotesActivity::class.java))
         }
+        findViewById<View>(R.id.videoButton).setOnClickListener {
+            startActivity(Intent(this, VideosActivity::class.java))
+        }
         logoutButton.setOnClickListener {
             logoutButton.isEnabled = false
             logout()
