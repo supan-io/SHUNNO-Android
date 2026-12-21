@@ -22,7 +22,7 @@ Get the latest test APK here:
 
 https://github.com/supan-io/SHUNNO-Android/releases/latest/download/shunno.apk
 
-The release APK is a debug build for testing. Allow "install unknown apps" for your browser when Android asks.
+Allow "install unknown apps" for your browser when Android asks.
 
 ## One-time Supabase setup
 
@@ -51,8 +51,43 @@ gradle assembleDebug
 
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-GitHub Actions builds a debug APK on each push. To publish a new test APK, run the **Build Android APK** workflow manually with a new version value, or push a tag such as `v0.1.1`. The workflow uploads the APK as the release asset `shunno.apk`.
+GitHub Actions builds an APK on each push. To publish a new APK, run the **Build Android APK** workflow manually with a new version value, or push a tag such as `v0.1.1`. The workflow uploads the APK as the release asset `shunno.apk`.
 
 ## Signing
 
-Stage 1 releases use the debug signing key for testing. Before public release, create a release keystore and store it in GitHub Secrets. Never commit a keystore or password to this repo.
+GitHub Actions can build a signed release APK. If the four secrets below are missing, the workflow builds a debug APK instead so it never fails.
+
+### 1. Make a keystore (one time)
+
+Run this command on your computer with JDK installed. Replace the placeholders with your own values:
+
+```bash
+keytool -genkeypair -v -keystore shunno-release.jks -alias shunno -keyalg RSA -keysize 2048 -validity 10000 -storepass CHANGE_THIS_STORE_PASSWORD -keypass CHANGE_THIS_KEY_PASSWORD
+```
+
+Keep `shunno-release.jks` safe and keep the passwords safe. Do not commit them to this repo.
+
+### 2. Turn the keystore into one line of base64
+
+```bash
+base64 -w 0 shunno-release.jks > shunno-release.jks.b64
+```
+
+On macOS use `base64 -i shunno-release.jks -o shunno-release.jks.b64`.
+
+### 3. Add four secrets in GitHub
+
+1. Open the repo on GitHub.
+2. Go to **Settings** -> **Secrets and variables** -> **Actions**.
+3. Click **New repository secret** and add these four:
+   - `KEYSTORE_BASE64`: the full text inside `shunno-release.jks.b64`.
+   - `KEYSTORE_PASSWORD`: the store password you used.
+   - `KEY_ALIAS`: the alias you used, for example `shunno`.
+   - `KEY_PASSWORD`: the key password you used.
+4. Save each secret.
+
+The workflow decodes the keystore to a temp file on the runner, builds `assembleRelease`, and publishes the signed APK as `shunno.apk`. No secret is printed in the logs. The workflow file has no keystore or password in it.
+
+### Warning
+
+The APK signature must stay the same for updates. If you change the keystore or any of the four secret values later, Android will refuse to install the new APK over the old one. Users must then uninstall the app and lose all local data: chats, notes, videos, and the saved Files folder.
