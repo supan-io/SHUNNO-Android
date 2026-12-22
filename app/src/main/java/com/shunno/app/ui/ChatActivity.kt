@@ -6,12 +6,14 @@ import android.view.View
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.shunno.app.Config
 import com.shunno.app.R
+import com.shunno.app.ThemeManager
 import com.shunno.app.auth.AuthStore
 import com.shunno.app.data.ChatRepository
 import com.shunno.app.data.HistoryItem
@@ -27,17 +29,20 @@ class ChatActivity : AppCompatActivity() {
     private lateinit var chatApi: ChatApi
     private lateinit var adapter: MessagesAdapter
     private lateinit var messagesList: RecyclerView
-    private lateinit var titleText: TextView
+    private lateinit var welcomeState: View
     private lateinit var typingText: TextView
     private lateinit var errorRow: View
     private lateinit var errorText: TextView
     private lateinit var retryButton: MaterialButton
     private lateinit var messageInput: EditText
-    private lateinit var sendButton: MaterialButton
+    private lateinit var sendButton: TextView
+    private lateinit var searchToggle: TextView
+    private lateinit var themeToggle: TextView
 
     private var conversationId: Long = -1L
     private var userId: String = ""
     private var sending = false
+    private var searchEnabled = true
     private var lastFailedMessage: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,13 +63,15 @@ class ChatActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_chat)
         messagesList = findViewById(R.id.messagesList)
-        titleText = findViewById(R.id.titleText)
+        welcomeState = findViewById(R.id.welcomeState)
         typingText = findViewById(R.id.typingText)
         errorRow = findViewById(R.id.errorRow)
         errorText = findViewById(R.id.errorText)
         retryButton = findViewById(R.id.retryButton)
         messageInput = findViewById(R.id.messageInput)
         sendButton = findViewById(R.id.sendButton)
+        searchToggle = findViewById(R.id.searchToggle)
+        themeToggle = findViewById(R.id.themeToggle)
 
         adapter = MessagesAdapter()
         messagesList.layoutManager = LinearLayoutManager(this).apply {
@@ -76,25 +83,81 @@ class ChatActivity : AppCompatActivity() {
         sendButton.setOnClickListener { sendMessage() }
         retryButton.setOnClickListener { retryLastMessage() }
 
+        themeToggle.text = if (ThemeManager.isNight(this)) "☀️" else "🌙"
+        themeToggle.setOnClickListener { ThemeManager.toggleTheme(this) }
+
+        searchEnabled = ThemeManager.isSearchEnabled(this)
+        applySearchToggle()
+        searchToggle.setOnClickListener {
+            searchEnabled = !searchEnabled
+            ThemeManager.setSearchEnabled(this, searchEnabled)
+            applySearchToggle()
+        }
+
         if (conversationId > 0L) {
             loadMessages()
+        } else {
+            welcomeState.visibility = View.VISIBLE
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // If the open chat was deleted from the list, go back to a fresh chat.
+        if (conversationId > 0L && ::repository.isInitialized) {
+            lifecycleScope.launch {
+                val exists = withContext(Dispatchers.IO) {
+                    runCatching { repository.getConversation(conversationId, userId) }.getOrNull() != null
+                }
+                if (!exists && conversationId > 0L && !sending) {
+                    resetConversation()
+                }
+            }
+        }
+    }
+
+    private fun applySearchToggle() {
+        searchToggle.setBackgroundResource(
+            if (searchEnabled) R.drawable.bg_pill_search_on else R.drawable.bg_pill_search_off
+        )
+        searchToggle.setTextColor(
+            ContextCompat.getColor(this, if (searchEnabled) R.color.white else R.color.shunno_text)
+        )
+        searchToggle.alpha = if (searchEnabled) 1f else 0.6f
+    }
+
+    private fun resetConversation() {
+        conversationId = -1L
+        lastFailedMessage = null
+        hideError()
+        typingText.visibility = View.GONE
+        adapter.submit(emptyList())
+        welcomeState.visibility = View.VISIBLE
     }
 
     private fun loadMessages() {
         lifecycleScope.launch {
             val loaded = withContext(Dispatchers.IO) {
-                val messages = repository.getMessages(conversationId, userId)
-                val title = repository.getConversation(conversationId, userId)?.title ?: "Chat"
-                Pair(messages, title)
+                runCatching {
+                    val conversation = repository.getConversation(conversationId, userId)
+                    if (conversation == null) {
+                        null
+                    } else {
+                        repository.getMessages(conversationId, userId)
+                    }
+                }.getOrNull()
             }
-            titleText.text = loaded.second
-            showMessages(loaded.first)
+            if (loaded == null) {
+                resetConversation()
+            } else {
+                showMessages(loaded)
+            }
         }
     }
 
     private fun showMessages(messages: List<Message>) {
         adapter.submit(messages)
+        welcomeState.visibility = if (messages.isEmpty()) View.VISIBLE else View.GONE
         if (messages.isNotEmpty()) {
             messagesList.post {
                 messagesList.scrollToPosition(messages.size - 1)
@@ -124,13 +187,12 @@ class ChatActivity : AppCompatActivity() {
                     }
                     repository.addMessage(conversationId, userId, "user", text)
                     val messages = repository.getMessages(conversationId, userId)
-                    val title = repository.getConversation(conversationId, userId)?.title ?: "Chat"
                     val history = repository.getRecentHistory(
                         conversationId,
                         userId,
                         Config.HISTORY_LIMIT
                     )
-                    Triple(messages, title, history)
+                    Pair(messages, history)
                 }
             } catch (_: Exception) {
                 typingText.visibility = View.GONE
@@ -141,9 +203,8 @@ class ChatActivity : AppCompatActivity() {
                 return@launch
             }
 
-            titleText.text = prepared.second
             showMessages(prepared.first)
-            requestReply(text, prepared.third)
+            requestReply(text, prepared.second)
         }
     }
 
@@ -173,14 +234,20 @@ class ChatActivity : AppCompatActivity() {
         typingText.visibility = View.VISIBLE
 
         val result = withContext(Dispatchers.IO) {
-            chatApi.send(message, history)
+            chatApi.send(message, history, searchEnabled)
         }
 
         if (result.isSuccess) {
             val reply = result.getOrThrow()
             try {
                 val loaded = withContext(Dispatchers.IO) {
-                    repository.addMessage(conversationId, userId, "assistant", reply)
+                    repository.addMessage(
+                        conversationId,
+                        userId,
+                        "assistant",
+                        reply.reply,
+                        reply.usedSearch
+                    )
                     repository.getMessages(conversationId, userId)
                 }
                 showMessages(loaded)
@@ -204,6 +271,7 @@ class ChatActivity : AppCompatActivity() {
 
     private fun updateBusyUi(busy: Boolean) {
         sendButton.isEnabled = !busy
+        sendButton.alpha = if (busy) 0.5f else 1f
         retryButton.isEnabled = !busy
     }
 

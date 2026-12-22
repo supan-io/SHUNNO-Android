@@ -41,6 +41,7 @@ class LoginActivity : AppCompatActivity() {
     private var pendingEmail: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_Shunno)
         super.onCreate(savedInstanceState)
         authStore = AuthStore(this)
         oauth = OAuthClient(authStore)
