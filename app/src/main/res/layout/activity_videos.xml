@@ -3,45 +3,47 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/shunno_bg"
+    android:background="@drawable/bg_app"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="@color/shunno_text"
+        android:layout_height="62dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="8dp"
-        android:paddingEnd="16dp">
+        android:paddingEnd="14dp">
 
         <TextView
             android:id="@+id/backButton"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_circle_button"
             android:clickable="true"
+            android:contentDescription="Back"
             android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
             android:gravity="center"
             android:text="←"
-            android:textColor="@color/white"
-            android:textSize="24sp" />
+            android:textColor="@color/shunno_text"
+            android:textSize="22sp" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:letterSpacing="0.04"
             android:text="Video"
-            android:textColor="@color/white"
-            android:textSize="21sp"
+            android:textColor="@color/shunno_text"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Offline only"
-            android:textColor="@color/shunno_stroke"
+            android:textColor="@color/shunno_muted"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -50,9 +52,9 @@
         android:layout_height="wrap_content"
         android:lineSpacingExtra="2dp"
         android:paddingStart="18dp"
-        android:paddingTop="10dp"
+        android:paddingTop="2dp"
         android:paddingEnd="18dp"
-        android:paddingBottom="4dp"
+        android:paddingBottom="6dp"
         android:text="Tomar video list shudhu ei phone e thake.\n(Your video list stays on this phone only.)"
         android:textColor="@color/shunno_muted"
         android:textSize="12sp" />
@@ -100,11 +102,13 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/pickVideoButton"
         android:layout_width="match_parent"
-        android:layout_height="54dp"
+        android:layout_height="52dp"
         android:layout_margin="16dp"
+        android:backgroundTint="@color/shunno_accent"
         android:text="Pick video"
         android:textAllCaps="false"
-        android:textSize="16sp"
-        app:cornerRadius="16dp" />
+        android:textColor="@color/white"
+        android:textSize="15sp"
+        app:cornerRadius="26dp" />
 
 </LinearLayout>

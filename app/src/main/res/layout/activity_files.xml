@@ -3,13 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/shunno_bg"
+    android:background="@drawable/bg_app"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="@color/shunno_text"
+        android:layout_height="62dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="8dp"
@@ -17,37 +16,44 @@
 
         <TextView
             android:id="@+id/backButton"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_circle_button"
             android:clickable="true"
+            android:contentDescription="Back"
             android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
             android:gravity="center"
             android:text="←"
-            android:textColor="@color/white"
-            android:textSize="24sp" />
+            android:textColor="@color/shunno_text"
+            android:textSize="22sp" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:letterSpacing="0.04"
             android:text="Files"
-            android:textColor="@color/white"
-            android:textSize="21sp"
+            android:textColor="@color/shunno_text"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/changeFolderButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_pill_outline"
             android:clickable="true"
             android:focusable="true"
-            android:padding="10dp"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:text="Change folder"
-            android:textColor="@color/white"
-            android:textSize="13sp" />
+            android:textColor="@color/shunno_text"
+            android:textSize="12sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <TextView
@@ -56,9 +62,9 @@
         android:layout_height="wrap_content"
         android:background="@color/shunno_surface"
         android:ellipsize="start"
-        android:paddingStart="16dp"
+        android:paddingStart="18dp"
         android:paddingTop="9dp"
-        android:paddingEnd="16dp"
+        android:paddingEnd="18dp"
         android:paddingBottom="9dp"
         android:singleLine="true"
         android:text="Kono folder pick kora nai"
@@ -127,11 +133,13 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/pickFolderButton"
         android:layout_width="match_parent"
-        android:layout_height="54dp"
+        android:layout_height="52dp"
         android:layout_margin="16dp"
+        android:backgroundTint="@color/shunno_accent"
         android:text="Pick folder"
         android:textAllCaps="false"
-        android:textSize="16sp"
-        app:cornerRadius="16dp" />
+        android:textColor="@color/white"
+        android:textSize="15sp"
+        app:cornerRadius="26dp" />
 
 </LinearLayout>
