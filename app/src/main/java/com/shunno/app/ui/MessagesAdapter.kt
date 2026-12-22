@@ -18,6 +18,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.shunno.app.R
 import com.shunno.app.data.Message
@@ -53,14 +54,17 @@ class MessagesAdapter : RecyclerView.Adapter<MessagesAdapter.Holder>() {
 
     class Holder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val messageText: TextView = itemView.findViewById(R.id.messageText)
+        private val searchBadge: View? = itemView.findViewById(R.id.searchBadge)
 
         fun bind(item: Message) {
             if (item.role == "user") {
                 messageText.text = item.content
+                searchBadge?.visibility = View.GONE
             } else {
-                messageText.text = MarkdownRenderer.render(itemView.context, item.content)
+                messageText.text = MarkdownRenderer(itemView.context).render(item.content)
                 messageText.movementMethod = LinkMovementMethod.getInstance()
                 messageText.highlightColor = Color.TRANSPARENT
+                searchBadge?.visibility = if (item.usedSearch) View.VISIBLE else View.GONE
             }
         }
     }
@@ -75,12 +79,15 @@ class MessagesAdapter : RecyclerView.Adapter<MessagesAdapter.Holder>() {
  * Small Markdown renderer for chat replies. It uses Android text spans only,
  * so it adds no new library and keeps the bubble style unchanged.
  */
-private object MarkdownRenderer {
-    private const val CODE_BG = 0xFFC6EFEC.toInt()
-    private const val CODE_TEXT = 0xFF0B4F52.toInt()
-    private const val LINK = 0xFF0A6E72.toInt()
-    private const val DIVIDER = 0xFF9CCFD0.toInt()
-    private const val SPAN_FLAGS = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+private class MarkdownRenderer(context: Context) {
+    // Colors come from the SHUNNO web palette so day and night mode both match.
+    private val codeBg = ContextCompat.getColor(context, R.color.shunno_code_bg)
+    private val codeText = ContextCompat.getColor(context, R.color.shunno_code_text)
+    private val preBg = ContextCompat.getColor(context, R.color.shunno_pre_bg)
+    private val link = ContextCompat.getColor(context, R.color.shunno_link)
+    private val divider = ContextCompat.getColor(context, R.color.shunno_divider)
+    private val spanFlags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+    private val density = context.resources.displayMetrics.density
 
     private enum class BlockType { PARAGRAPH, HEADING, BULLET, NUMBERED, CODE, QUOTE, DIVIDER }
 
@@ -99,13 +106,12 @@ private object MarkdownRenderer {
     private val QUOTE = Regex("^\\s*>+\\s?(.*)$")
     private val DIVIDER_LINE = Regex("^\\s{0,3}([-*_])(?:\\s*\\1){2,}\\s*$")
 
-    fun render(context: Context, source: String): CharSequence {
+    fun render(source: String): CharSequence {
         val normalized = source.replace("\r\n", "\n").replace('\r', '\n').trim()
         if (normalized.isEmpty()) return ""
 
         val blocks = parseBlocks(normalized)
         val out = SpannableStringBuilder()
-        val density = context.resources.displayMetrics.density
         var previous: Block? = null
 
         for (block in blocks) {
@@ -126,13 +132,13 @@ private object MarkdownRenderer {
                             RelativeSizeSpan(headingScale(block.level)),
                             start,
                             out.length,
-                            SPAN_FLAGS
+                            spanFlags
                         )
                         out.setSpan(
                             StyleSpan(Typeface.BOLD),
                             start,
                             out.length,
-                            SPAN_FLAGS
+                            spanFlags
                         )
                     }
                 }
@@ -145,13 +151,13 @@ private object MarkdownRenderer {
                         StyleSpan(Typeface.BOLD),
                         start,
                         markerEnd,
-                        SPAN_FLAGS
+                        spanFlags
                     )
                     out.setSpan(
-                        ForegroundColorSpan(CODE_TEXT),
+                        ForegroundColorSpan(codeText),
                         start,
                         markerEnd,
-                        SPAN_FLAGS
+                        spanFlags
                     )
                     appendInline(block.text, out)
                     val first = ((4 + block.depth * 14) * density).toInt()
@@ -160,7 +166,7 @@ private object MarkdownRenderer {
                         LeadingMarginSpan.Standard(first, rest),
                         start,
                         out.length,
-                        SPAN_FLAGS
+                        spanFlags
                     )
                 }
 
@@ -172,32 +178,32 @@ private object MarkdownRenderer {
                             TypefaceSpan("monospace"),
                             start,
                             out.length,
-                            SPAN_FLAGS
+                            spanFlags
                         )
                         out.setSpan(
                             RelativeSizeSpan(0.9f),
                             start,
                             out.length,
-                            SPAN_FLAGS
+                            spanFlags
                         )
                         out.setSpan(
-                            ForegroundColorSpan(CODE_TEXT),
+                            ForegroundColorSpan(codeText),
                             start,
                             out.length,
-                            SPAN_FLAGS
+                            spanFlags
                         )
                         out.setSpan(
-                            BackgroundColorSpan(CODE_BG),
+                            BackgroundColorSpan(preBg),
                             start,
                             out.length,
-                            SPAN_FLAGS
+                            spanFlags
                         )
                         val inset = (8 * density).toInt()
                         out.setSpan(
                             LeadingMarginSpan.Standard(inset),
                             start,
                             out.length,
-                            SPAN_FLAGS
+                            spanFlags
                         )
                     }
                 }
@@ -208,17 +214,17 @@ private object MarkdownRenderer {
                     val textStart = out.length
                     appendInline(block.text, out)
                     out.setSpan(
-                        ForegroundColorSpan(DIVIDER),
+                        ForegroundColorSpan(divider),
                         start,
                         textStart,
-                        SPAN_FLAGS
+                        spanFlags
                     )
                     if (out.length > textStart) {
                         out.setSpan(
                             StyleSpan(Typeface.ITALIC),
                             textStart,
                             out.length,
-                            SPAN_FLAGS
+                            spanFlags
                         )
                     }
                     val first = (4 * density).toInt()
@@ -227,7 +233,7 @@ private object MarkdownRenderer {
                         LeadingMarginSpan.Standard(first, rest),
                         start,
                         out.length,
-                        SPAN_FLAGS
+                        spanFlags
                     )
                 }
 
@@ -235,16 +241,16 @@ private object MarkdownRenderer {
                     val start = out.length
                     out.append("────────────")
                     out.setSpan(
-                        ForegroundColorSpan(DIVIDER),
+                        ForegroundColorSpan(divider),
                         start,
                         out.length,
-                        SPAN_FLAGS
+                        spanFlags
                     )
                     out.setSpan(
                         RelativeSizeSpan(0.85f),
                         start,
                         out.length,
-                        SPAN_FLAGS
+                        spanFlags
                     )
                 }
             }
@@ -423,10 +429,10 @@ private object MarkdownRenderer {
         val spanStart = out.length
         out.append(code)
         if (out.length > spanStart) {
-            out.setSpan(TypefaceSpan("monospace"), spanStart, out.length, SPAN_FLAGS)
-            out.setSpan(RelativeSizeSpan(0.92f), spanStart, out.length, SPAN_FLAGS)
-            out.setSpan(ForegroundColorSpan(CODE_TEXT), spanStart, out.length, SPAN_FLAGS)
-            out.setSpan(BackgroundColorSpan(CODE_BG), spanStart, out.length, SPAN_FLAGS)
+            out.setSpan(TypefaceSpan("monospace"), spanStart, out.length, spanFlags)
+            out.setSpan(RelativeSizeSpan(0.92f), spanStart, out.length, spanFlags)
+            out.setSpan(ForegroundColorSpan(codeText), spanStart, out.length, spanFlags)
+            out.setSpan(BackgroundColorSpan(codeBg), spanStart, out.length, spanFlags)
         }
         return close + ticks
     }
@@ -452,7 +458,7 @@ private object MarkdownRenderer {
             out.append(url)
         }
         if (url.isNotEmpty() && out.length > spanStart) {
-            out.setSpan(LinkSpan(url, LINK), spanStart, out.length, SPAN_FLAGS)
+            out.setSpan(LinkSpan(url, link), spanStart, out.length, spanFlags)
         }
         return closeUrl + 1
     }
@@ -470,7 +476,7 @@ private object MarkdownRenderer {
         }
         val spanStart = out.length
         out.append(inner)
-        out.setSpan(LinkSpan(inner, LINK), spanStart, out.length, SPAN_FLAGS)
+        out.setSpan(LinkSpan(inner, link), spanStart, out.length, spanFlags)
         return close + 1
     }
 
@@ -490,7 +496,7 @@ private object MarkdownRenderer {
         val url = source.substring(start, end)
         val spanStart = out.length
         out.append(url)
-        out.setSpan(LinkSpan(url, LINK), spanStart, out.length, SPAN_FLAGS)
+        out.setSpan(LinkSpan(url, link), spanStart, out.length, spanFlags)
         return end
     }
 
@@ -508,8 +514,8 @@ private object MarkdownRenderer {
                 val spanStart = out.length
                 appendInline(source.substring(start + 3, close), out)
                 if (out.length > spanStart) {
-                    out.setSpan(StyleSpan(Typeface.BOLD), spanStart, out.length, SPAN_FLAGS)
-                    out.setSpan(StyleSpan(Typeface.ITALIC), spanStart, out.length, SPAN_FLAGS)
+                    out.setSpan(StyleSpan(Typeface.BOLD), spanStart, out.length, spanFlags)
+                    out.setSpan(StyleSpan(Typeface.ITALIC), spanStart, out.length, spanFlags)
                 }
                 return close + 3
             }
@@ -527,7 +533,7 @@ private object MarkdownRenderer {
                 val spanStart = out.length
                 appendInline(source.substring(start + 2, close), out)
                 if (out.length > spanStart) {
-                    out.setSpan(StyleSpan(Typeface.BOLD), spanStart, out.length, SPAN_FLAGS)
+                    out.setSpan(StyleSpan(Typeface.BOLD), spanStart, out.length, spanFlags)
                 }
                 return close + 2
             }
@@ -541,7 +547,7 @@ private object MarkdownRenderer {
                 val spanStart = out.length
                 appendInline(source.substring(start + 1, close), out)
                 if (out.length > spanStart) {
-                    out.setSpan(StyleSpan(Typeface.ITALIC), spanStart, out.length, SPAN_FLAGS)
+                    out.setSpan(StyleSpan(Typeface.ITALIC), spanStart, out.length, spanFlags)
                 }
                 return close + 1
             }
