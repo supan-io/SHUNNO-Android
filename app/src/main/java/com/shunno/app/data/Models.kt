@@ -11,7 +11,8 @@ data class Message(
     val conversationId: Long,
     val role: String,
     val content: String,
-    val createdAt: Long
+    val createdAt: Long,
+    val usedSearch: Boolean = false
 )
 
 data class HistoryItem(

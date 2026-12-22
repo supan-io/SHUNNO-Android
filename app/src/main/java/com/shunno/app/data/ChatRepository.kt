@@ -56,7 +56,7 @@ class ChatRepository(context: Context) {
     fun getMessages(conversationId: Long, userId: String): List<Message> {
         val result = ArrayList<Message>()
         helper.readableDatabase.rawQuery(
-            "SELECT m.id, m.conversation_id, m.role, m.content, m.created_at " +
+            "SELECT m.id, m.conversation_id, m.role, m.content, m.created_at, m.used_search " +
                 "FROM messages m INNER JOIN conversations c ON c.id = m.conversation_id " +
                 "WHERE m.conversation_id = ? AND c.user_id = ? ORDER BY m.id ASC",
             arrayOf(conversationId.toString(), userId)
@@ -68,7 +68,8 @@ class ChatRepository(context: Context) {
                         conversationId = cursor.getLong(1),
                         role = cursor.getString(2),
                         content = cursor.getString(3),
-                        createdAt = cursor.getLong(4)
+                        createdAt = cursor.getLong(4),
+                        usedSearch = cursor.getInt(5) != 0
                     )
                 )
             }
@@ -97,7 +98,8 @@ class ChatRepository(context: Context) {
         conversationId: Long,
         userId: String,
         role: String,
-        content: String
+        content: String,
+        usedSearch: Boolean = false
     ): Long {
         val db = helper.writableDatabase
         val now = System.currentTimeMillis()
@@ -108,6 +110,7 @@ class ChatRepository(context: Context) {
                 put("role", role)
                 put("content", content)
                 put("created_at", now)
+                put("used_search", if (usedSearch) 1 else 0)
             }
             val messageId = db.insertOrThrow("messages", null, values)
 
@@ -124,6 +127,45 @@ class ChatRepository(context: Context) {
 
             db.setTransactionSuccessful()
             return messageId
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun deleteConversation(conversationId: Long, userId: String): Boolean {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete(
+                "messages",
+                "conversation_id = ? AND conversation_id IN " +
+                    "(SELECT id FROM conversations WHERE id = ? AND user_id = ?)",
+                arrayOf(conversationId.toString(), conversationId.toString(), userId)
+            )
+            val removed = db.delete(
+                "conversations",
+                "id = ? AND user_id = ?",
+                arrayOf(conversationId.toString(), userId)
+            )
+            db.setTransactionSuccessful()
+            return removed > 0
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun deleteAllConversations(userId: String): Int {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete(
+                "messages",
+                "conversation_id IN (SELECT id FROM conversations WHERE user_id = ?)",
+                arrayOf(userId)
+            )
+            val removed = db.delete("conversations", "user_id = ?", arrayOf(userId))
+            db.setTransactionSuccessful()
+            return removed
         } finally {
             db.endTransaction()
         }

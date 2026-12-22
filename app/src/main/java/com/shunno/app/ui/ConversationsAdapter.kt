@@ -7,12 +7,10 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.shunno.app.R
 import com.shunno.app.data.Conversation
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 class ConversationsAdapter(
-    private val onClick: (Conversation) -> Unit
+    private val onClick: (Conversation) -> Unit,
+    private val onDelete: (Conversation) -> Unit
 ) : RecyclerView.Adapter<ConversationsAdapter.Holder>() {
 
     private val items = ArrayList<Conversation>()
@@ -37,18 +35,16 @@ class ConversationsAdapter(
 
     inner class Holder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val titleView: TextView = itemView.findViewById(R.id.conversationTitle)
-        private val timeView: TextView = itemView.findViewById(R.id.conversationTime)
+        private val deleteButton: View = itemView.findViewById(R.id.deleteButton)
 
         fun bind(item: Conversation) {
-            titleView.text = item.title
-            timeView.text = formatTime(item.updatedAt)
+            titleView.text = item.title.ifBlank { "New Chat" }
             itemView.setOnClickListener { onClick(item) }
+            itemView.setOnLongClickListener {
+                onDelete(item)
+                true
+            }
+            deleteButton.setOnClickListener { onDelete(item) }
         }
-    }
-
-    private companion object {
-        val FORMAT = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault())
-
-        fun formatTime(time: Long): String = FORMAT.format(Date(time))
     }
 }

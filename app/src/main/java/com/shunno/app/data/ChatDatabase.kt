@@ -35,6 +35,7 @@ class ChatDatabase(context: Context) : SQLiteOpenHelper(
                 role TEXT NOT NULL,
                 content TEXT NOT NULL,
                 created_at INTEGER NOT NULL,
+                used_search INTEGER NOT NULL DEFAULT 0,
                 FOREIGN KEY(conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
             )
             """.trimIndent()
@@ -56,11 +57,14 @@ class ChatDatabase(context: Context) : SQLiteOpenHelper(
             db.execSQL(CREATE_VIDEOS)
             db.execSQL(CREATE_VIDEOS_INDEX)
         }
+        if (oldVersion < 4) {
+            db.execSQL("ALTER TABLE messages ADD COLUMN used_search INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     private companion object {
         const val DATABASE_NAME = "shunno_chats.db"
-        const val DATABASE_VERSION = 3
+        const val DATABASE_VERSION = 4
 
         val CREATE_NOTES = """
             CREATE TABLE IF NOT EXISTS notes (
