@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SHUNNO web night theme (supan-io/SHUNNO style.css body.night) -->
+    <color name="shunno_bg">#071827</color>
+    <color name="shunno_surface">#103B55</color>
+    <color name="shunno_text">#D5FBFF</color>
+    <color name="shunno_muted">#91C8D2</color>
+    <color name="shunno_accent">#36E5FF</color>
+    <color name="shunno_bubble_ai">#164A62</color>
+    <color name="shunno_stroke">#5985EFFF</color>
+    <color name="shunno_composer">#103B55</color>
+    <color name="shunno_error">#FF9AA2</color>
+    <color name="shunno_error_bg">#3A2026</color>
+    <color name="white">#FFFFFF</color>
+    <color name="ic_launcher_background">#176D70</color>
+
+    <color name="shunno_bubble_user_start">#17647B</color>
+    <color name="shunno_bubble_user_end">#10435C</color>
+    <color name="shunno_bubble_ai_start">#164B61</color>
+    <color name="shunno_bubble_ai_end">#0C3047</color>
+    <color name="shunno_bubble_user_text">#E3FCFF</color>
+    <color name="shunno_bubble_ai_text">#E3FCFF</color>
+    <color name="shunno_bubble_user_border">#738CF0FF</color>
+    <color name="shunno_bubble_ai_border">#4D8CF0FF</color>
+    <color name="shunno_link">#7BE9FF</color>
+    <color name="shunno_code_bg">#1FFFFFFF</color>
+    <color name="shunno_code_text">#E3FCFF</color>
+    <color name="shunno_pre_bg">#47000000</color>
+    <color name="shunno_divider">#568DA0</color>
+    <color name="shunno_badge_bg">#1F36E5FF</color>
+    <color name="shunno_badge_stroke">#4736E5FF</color>
+</resources>

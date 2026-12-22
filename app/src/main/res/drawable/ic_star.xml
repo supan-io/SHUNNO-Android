@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SHUNNO star logo, same shape as icon-512.png from supan-io/SHUNNO -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,20.8 L60.84,47.16 L87,54 L60.84,60.84 L54,87.2 L47.16,60.84 L21,54 L47.16,47.16 Z" />
+</vector>

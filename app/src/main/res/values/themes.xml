@@ -1,17 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Shunno" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/shunno_text</item>
+    <style name="Theme.Shunno" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/shunno_accent</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorPrimaryContainer">@color/shunno_surface</item>
         <item name="colorOnPrimaryContainer">@color/shunno_text</item>
+        <item name="colorSecondary">@color/shunno_accent</item>
+        <item name="colorOnSecondary">@color/white</item>
         <item name="colorSurface">@color/shunno_bg</item>
         <item name="colorOnSurface">@color/shunno_text</item>
+        <item name="colorSurfaceVariant">@color/shunno_surface</item>
+        <item name="colorOnSurfaceVariant">@color/shunno_muted</item>
         <item name="android:colorBackground">@color/shunno_bg</item>
+        <item name="colorOnBackground">@color/shunno_text</item>
+        <item name="android:textColorPrimary">@color/shunno_text</item>
+        <item name="android:textColorSecondary">@color/shunno_muted</item>
+        <item name="android:textColorHint">@color/shunno_muted</item>
+        <item name="colorControlNormal">@color/shunno_text</item>
+        <item name="colorControlActivated">@color/shunno_accent</item>
         <item name="android:statusBarColor">@color/shunno_bg</item>
-        <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">@color/shunno_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@drawable/bg_app</item>
+    </style>
+
+    <style name="Theme.Shunno.Splash" parent="Theme.Shunno">
+        <item name="android:windowBackground">@drawable/bg_splash</item>
     </style>
 </resources>

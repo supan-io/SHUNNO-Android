@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/shunno_bg" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.2"
+                android:centerY="0.1"
+                android:endColor="@color/shunno_bg"
+                android:gradientRadius="700dp"
+                android:startColor="@color/shunno_surface"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>
