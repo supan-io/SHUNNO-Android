@@ -9,47 +9,33 @@ The web app in `supan-io/SHUNNO` is not changed by this project.
 - Google login through Supabase in a browser tab. It returns through `shunno://auth-callback`.
 - Email login inside the app with a 6-digit code from Supabase Auth OTP. No browser opens.
 - Chat through the existing `https://shunno-delta.vercel.app/api/chat` endpoint. One request per message.
-- Chats are saved in a local SQLite database on the phone. See "Browser chat history" below for web sync.
+- Chats are saved in a local SQLite database on the phone and synced with the SHUNNO web app for signed-in users. See "Chat sync" below.
 - Notebook for plain-text notes inside the app. Notes use the same local SQLite database, newest first, with delete and auto-save. Notes make no network calls and stay on the phone only.
 - Video player for local videos. Pick a video with the Android file picker (no storage permission needed), keep a remembered list of picked videos, and play them in the app with Media3 ExoPlayer. The list is stored in the same local SQLite database. Videos stay on the phone only.
 - Files browser for one picked folder. Pick a folder with the Android folder picker and the app remembers that access. Browse folders and files, search the current folder, open a file with another app, rename or delete files. No storage permission is needed. Everything stays on the phone.
-- No AI keys are in the app. No tracker calls are made. No chat is saved on the server by this app.
+- No AI keys are in the app. No tracker calls are made. Signed-in chats are stored in Supabase (`public.shunno_chats`) so the web app and the APK show the same list.
 - Old chats open offline. New AI replies need internet.
 
 ## Look and feel (0.2.0)
 
 The UI follows the MagicOS 10 "light and translucent" design from Honor: soft gradient background with colour clouds, big rounded glass cards, rounded icon tiles, large pill buttons and toggles, and larger bold titles. SHUNNO brand colours (teal accent, day/night palette) and the SHUNNO star logo are kept. All shapes are vector drawables in `res/drawable`; no binary assets were added.
 
-## Browser chat history
+## Chat sync (0.2.1)
 
-The web app at https://shunno-delta.vercel.app does **not** keep chats in Supabase. Checked in `supan-io/SHUNNO` (main, and the live `script.js` is the same file):
+The web app and the APK log in to the same Supabase project (SHUNNO, ref `cxtxlkxbmxpdkzbbpghu`) and share one table: `public.shunno_chats`. The web repo README ("Android sync") and `supabase/chats.sql` describe the table and its row level security rules (each user sees only rows where `user_id = auth.uid()`).
 
-- `storage.js` saves every chat in the browser's own IndexedDB (`SHUNNO_LOCAL_DB`, store `chats`). Fields: `id`, `title`, `messages`, `updatedAt`.
-- `auth.js` uses Supabase only for login (Google and email code). It stores no chats.
-- `api/chat.js` only sends one message to the AI and returns a reply. It does not save anything.
-- There is no `supabase.from(...)` call for chats anywhere in the web repo.
+What the APK does:
 
-So browser chats live only inside that browser on that device. The APK cannot read them, and APK chats cannot show on the web. No sync code was added to the APK, because there is no shared server storage to read or write yet.
-
-To make sync work, the web app must store each user's chats in Supabase first:
-
-1. Create one table in the Supabase project (SQL editor):
-
-```sql
-create table public.chats (
-  id uuid primary key,
-  user_id uuid not null references auth.users(id) on delete cascade,
-  title text not null default 'New Chat',
-  messages jsonb not null default '[]'::jsonb,
-  updated_at timestamptz not null default now()
-);
-alter table public.chats enable row level security;
-create policy "own chats" on public.chats
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-```
-
-2. Change `storage.js` in the web app so `saveLocalChat`, `getLocalChats`, `getLocalChat` and `deleteLocalChat` write to and read from this table with the signed-in user's Supabase session (`window.shunnoSupabase`). Use the same chat shape (`id`, `title`, `messages`, `updatedAt`) so the current `script.js` keeps working. Keep IndexedDB only as an offline cache.
-3. After that, the APK can use the same table with the same user token and the same publishable key: pull the user's chats on login and push local changes. No extra table or per-device copy is needed.
+- Uses the signed-in user's access token with the publishable key on every request. No service role key is in the app.
+- Chat id is a UUID shared with the web. The same chat row is updated on the web and on the phone, so no duplicate is made.
+- Messages use the web format: `{ "role": "user" | "assistant", "content": "...", "usedSearch"? }`. The web fields `type` and `imageUrl` are not stored by the APK; an image message from the web shows its caption text on the phone.
+- SQLite is the offline copy. The chat list shows local chats at once, then merges the server list.
+- Pull: `GET /rest/v1/shunno_chats?select=id,title,messages,updated_at&order=updated_at.desc`. New server chats are added to SQLite. Server chats changed on the web (for example a rename) update the local copy when the local copy has no unsent change. Local copies of chats deleted on the web are removed.
+- Push: `POST /rest/v1/shunno_chats?on_conflict=id` with `Prefer: resolution=merge-duplicates,return=minimal`. Runs only when a message is saved (send or reply). Old local chats from before 0.2.1 get a UUID and are pushed on the first sync.
+- Delete: `DELETE /rest/v1/shunno_chats?id=eq.<id>&user_id=eq.<uid>`. Delete all uses `DELETE /rest/v1/shunno_chats?user_id=eq.<uid>`. A failed server delete is queued in SQLite (`pending_deletes`) and retried on the next sync, so the chat does not come back.
+- Sync runs when the chat list opens (and after login) and on send/delete. There is no polling and no sync on each keystroke.
+- Errors are quiet. If a server call fails (offline, expired login, server error), the app keeps the local data and the chat UI keeps working. Unsent changes stay marked `pending = 1` and are pushed on the next sync.
+- SQLite schema v5 adds `conversations.remote_id`, `conversations.pending` and the `pending_deletes` table. The upgrade is additive; old chats, notes, videos and files are kept.
 
 ## Download
 
