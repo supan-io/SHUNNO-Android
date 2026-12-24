@@ -8,79 +8,81 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="62dp"
+        android:layout_height="72dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="10dp">
+        android:paddingStart="14dp"
+        android:paddingEnd="12dp">
 
         <TextView
             android:id="@+id/backButton"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="@drawable/bg_circle_button"
             android:clickable="true"
             android:contentDescription="Back"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackgroundBorderless"
             android:gravity="center"
+            android:elevation="2dp"
             android:text="←"
             android:textColor="@color/shunno_text"
             android:textSize="22sp" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_marginStart="8dp"
-            app:cardBackgroundColor="@android:color/transparent"
-            app:cardCornerRadius="9dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
-
-            <ImageView
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:contentDescription="SHUNNO logo"
-                android:scaleType="fitCenter"
-                android:src="@drawable/shunno_logo" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:letterSpacing="0.08"
-            android:text="SHUNNO"
-            android:textColor="@color/shunno_text"
-            android:textSize="21sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:letterSpacing="0.08"
-            android:text="."
-            android:textColor="@color/shunno_accent"
-            android:textSize="21sp"
-            android:textStyle="bold" />
-
-        <Space
+        <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.06"
+                    android:text="SHUNNO"
+                    android:textColor="@color/shunno_text"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.06"
+                    android:text="."
+                    android:textColor="@color/shunno_accent"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:text="Your AI space"
+                android:textColor="@color/shunno_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/themeToggle"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="@drawable/bg_circle_button"
             android:clickable="true"
             android:contentDescription="Toggle light or dark theme"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackgroundBorderless"
             android:gravity="center"
+            android:elevation="2dp"
             android:text="🌙"
-            android:textSize="17sp" />
+            android:textSize="18sp" />
     </LinearLayout>
 
     <FrameLayout
@@ -93,10 +95,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingStart="12dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="10dp" />
+            android:paddingStart="16dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp" />
 
         <LinearLayout
             android:id="@+id/welcomeState"
@@ -104,41 +106,55 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="28dp">
 
             <FrameLayout
-                android:layout_width="92dp"
-                android:layout_height="92dp"
+                android:layout_width="108dp"
+                android:layout_height="108dp"
                 android:background="@drawable/bg_orb">
 
                 <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
                     android:layout_gravity="center"
                     android:contentDescription="SHUNNO"
                     android:src="@drawable/ic_star"
-                    app:tint="@color/shunno_accent" />
+                    app:tint="@color/white" />
             </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="22dp"
                 android:gravity="center"
                 android:text="Welcome to SHUNNO"
                 android:textColor="@color/shunno_text"
-                android:textSize="25sp"
+                android:textSize="28sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:gravity="center"
-                android:lineSpacingExtra="3dp"
+                android:lineSpacingExtra="4dp"
                 android:text="Your thoughts. Your space. Your intelligence."
                 android:textColor="@color/shunno_muted"
-                android:textSize="14sp" />
+                android:textSize="15sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_pill_outline"
+                android:elevation="2dp"
+                android:paddingStart="18dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="10dp"
+                android:text="✨  Ask anything. Your chats stay on this phone."
+                android:textColor="@color/shunno_text"
+                android:textSize="12sp" />
         </LinearLayout>
     </FrameLayout>
 
@@ -146,10 +162,10 @@
         android:id="@+id/typingText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="20dp"
+        android:paddingStart="26dp"
         android:paddingTop="2dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="6dp"
+        android:paddingEnd="26dp"
+        android:paddingBottom="8dp"
         android:text="SHUNNO is thinking..."
         android:textColor="@color/shunno_muted"
         android:textSize="13sp"
@@ -159,14 +175,14 @@
         android:id="@+id/errorRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="8dp"
-        android:background="@color/shunno_error_bg"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_error"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="4dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="6dp"
         android:visibility="gone">
 
         <TextView
@@ -184,7 +200,8 @@
             android:layout_height="wrap_content"
             android:text="Retry"
             android:textAllCaps="false"
-            android:textColor="@color/shunno_accent" />
+            android:textColor="@color/shunno_accent"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
@@ -192,8 +209,9 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="14dp"
         android:background="@drawable/bg_composer"
+        android:elevation="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="8dp">
@@ -201,14 +219,15 @@
         <TextView
             android:id="@+id/searchToggle"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="2dp"
             android:background="@drawable/bg_pill_search_on"
             android:clickable="true"
             android:contentDescription="Toggle web search"
             android:focusable="true"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:text="🌐 Web"
             android:textColor="@color/white"
             android:textSize="12sp"
@@ -225,19 +244,19 @@
             android:inputType="textMultiLine|textCapSentences"
             android:lineSpacingExtra="3dp"
             android:maxLines="5"
-            android:minHeight="44dp"
-            android:paddingStart="10dp"
-            android:paddingTop="10dp"
+            android:minHeight="46dp"
+            android:paddingStart="12dp"
+            android:paddingTop="11dp"
             android:paddingEnd="10dp"
-            android:paddingBottom="10dp"
+            android:paddingBottom="11dp"
             android:textColor="@color/shunno_text"
             android:textColorHint="@color/shunno_muted"
             android:textSize="15sp" />
 
         <TextView
             android:id="@+id/sendButton"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:background="@drawable/bg_circle_accent"
             android:clickable="true"
             android:contentDescription="Send"

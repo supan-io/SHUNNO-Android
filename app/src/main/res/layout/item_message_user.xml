@@ -4,9 +4,10 @@
     android:layout_height="wrap_content"
     android:gravity="end"
     android:orientation="vertical"
-    android:paddingStart="34dp"
-    android:paddingTop="7dp"
-    android:paddingBottom="7dp">
+    android:paddingStart="44dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="2dp"
+    android:paddingBottom="6dp">
 
     <TextView
         android:id="@+id/messageText"
@@ -17,10 +18,10 @@
         android:hyphenationFrequency="none"
         android:lineSpacingExtra="3dp"
         android:lineSpacingMultiplier="1.3"
-        android:maxWidth="330dp"
-        android:paddingStart="16dp"
+        android:maxWidth="310dp"
+        android:paddingStart="18dp"
         android:paddingTop="13dp"
-        android:paddingEnd="16dp"
+        android:paddingEnd="18dp"
         android:paddingBottom="13dp"
         android:textColor="@color/shunno_bubble_user_text"
         android:textIsSelectable="true"
