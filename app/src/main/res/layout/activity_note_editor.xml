@@ -7,22 +7,23 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="62dp"
+        android:layout_height="76dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="12dp">
+        android:paddingStart="14dp"
+        android:paddingEnd="16dp">
 
         <TextView
             android:id="@+id/backButton"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="@drawable/bg_circle_button"
             android:clickable="true"
             android:contentDescription="Back"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackgroundBorderless"
             android:gravity="center"
+            android:elevation="2dp"
             android:text="←"
             android:textColor="@color/shunno_text"
             android:textSize="22sp" />
@@ -30,28 +31,28 @@
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:letterSpacing="0.04"
             android:text="Note"
             android:textColor="@color/shunno_text"
-            android:textSize="20sp"
+            android:textSize="26sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/saveButton"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
+            android:layout_height="44dp"
             android:background="@drawable/bg_pill_accent"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:elevation="3dp"
             android:gravity="center"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
             android:text="Save"
             android:textColor="@color/white"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -59,14 +60,16 @@
         android:id="@+id/noteEditor"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_margin="12dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="16dp"
         android:layout_weight="1"
         android:background="@drawable/bg_input"
         android:gravity="top|start"
-        android:hint="Ekhane likhun...\n(Write your note here.)"
+        android:hint="Ekhane likhun...&#10;(Write your note here.)"
         android:inputType="textMultiLine|textCapSentences"
-        android:lineSpacingExtra="4dp"
-        android:padding="16dp"
+        android:lineSpacingExtra="5dp"
+        android:padding="18dp"
         android:scrollbars="vertical"
         android:textColor="@color/shunno_text"
         android:textColorHint="@color/shunno_muted"
@@ -77,9 +80,10 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:paddingStart="16dp"
+        android:paddingTop="10dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="12dp"
-        android:text="Note auto-save hoy jai jab tumi ber hobe.\n(Your note auto-saves when you leave this screen.)"
+        android:paddingBottom="16dp"
+        android:text="Note auto-save hoy jai jab tumi ber hobe.&#10;(Your note auto-saves when you leave this screen.)"
         android:textColor="@color/shunno_muted"
         android:textSize="12sp" />
 
