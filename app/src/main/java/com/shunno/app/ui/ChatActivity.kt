@@ -16,6 +16,7 @@ import com.shunno.app.R
 import com.shunno.app.ThemeManager
 import com.shunno.app.auth.AuthStore
 import com.shunno.app.data.ChatRepository
+import com.shunno.app.data.ChatSync
 import com.shunno.app.data.HistoryItem
 import com.shunno.app.data.Message
 import com.shunno.app.net.ChatApi
@@ -204,6 +205,7 @@ class ChatActivity : AppCompatActivity() {
             }
 
             showMessages(prepared.first)
+            pushCurrentChat()
             requestReply(text, prepared.second)
         }
     }
@@ -251,6 +253,7 @@ class ChatActivity : AppCompatActivity() {
                     repository.getMessages(conversationId, userId)
                 }
                 showMessages(loaded)
+                pushCurrentChat()
                 lastFailedMessage = null
             } catch (_: Exception) {
                 lastFailedMessage = message
@@ -267,6 +270,17 @@ class ChatActivity : AppCompatActivity() {
         typingText.visibility = View.GONE
         sending = false
         updateBusyUi(false)
+    }
+
+    // Send the chat to Supabase in the background. Errors stay quiet and local data is kept.
+    private fun pushCurrentChat() {
+        val id = conversationId
+        if (id <= 0L) return
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                runCatching { ChatSync.pushConversation(applicationContext, id) }
+            }
+        }
     }
 
     private fun updateBusyUi(busy: Boolean) {
