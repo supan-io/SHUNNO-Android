@@ -9,12 +9,47 @@ The web app in `supan-io/SHUNNO` is not changed by this project.
 - Google login through Supabase in a browser tab. It returns through `shunno://auth-callback`.
 - Email login inside the app with a 6-digit code from Supabase Auth OTP. No browser opens.
 - Chat through the existing `https://shunno-delta.vercel.app/api/chat` endpoint. One request per message.
-- Chats are saved in a local SQLite database on the phone.
+- Chats are saved in a local SQLite database on the phone. See "Browser chat history" below for web sync.
 - Notebook for plain-text notes inside the app. Notes use the same local SQLite database, newest first, with delete and auto-save. Notes make no network calls and stay on the phone only.
 - Video player for local videos. Pick a video with the Android file picker (no storage permission needed), keep a remembered list of picked videos, and play them in the app with Media3 ExoPlayer. The list is stored in the same local SQLite database. Videos stay on the phone only.
 - Files browser for one picked folder. Pick a folder with the Android folder picker and the app remembers that access. Browse folders and files, search the current folder, open a file with another app, rename or delete files. No storage permission is needed. Everything stays on the phone.
 - No AI keys are in the app. No tracker calls are made. No chat is saved on the server by this app.
 - Old chats open offline. New AI replies need internet.
+
+## Look and feel (0.2.0)
+
+The UI follows the MagicOS 10 "light and translucent" design from Honor: soft gradient background with colour clouds, big rounded glass cards, rounded icon tiles, large pill buttons and toggles, and larger bold titles. SHUNNO brand colours (teal accent, day/night palette) and the SHUNNO star logo are kept. All shapes are vector drawables in `res/drawable`; no binary assets were added.
+
+## Browser chat history
+
+The web app at https://shunno-delta.vercel.app does **not** keep chats in Supabase. Checked in `supan-io/SHUNNO` (main, and the live `script.js` is the same file):
+
+- `storage.js` saves every chat in the browser's own IndexedDB (`SHUNNO_LOCAL_DB`, store `chats`). Fields: `id`, `title`, `messages`, `updatedAt`.
+- `auth.js` uses Supabase only for login (Google and email code). It stores no chats.
+- `api/chat.js` only sends one message to the AI and returns a reply. It does not save anything.
+- There is no `supabase.from(...)` call for chats anywhere in the web repo.
+
+So browser chats live only inside that browser on that device. The APK cannot read them, and APK chats cannot show on the web. No sync code was added to the APK, because there is no shared server storage to read or write yet.
+
+To make sync work, the web app must store each user's chats in Supabase first:
+
+1. Create one table in the Supabase project (SQL editor):
+
+```sql
+create table public.chats (
+  id uuid primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null default 'New Chat',
+  messages jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.chats enable row level security;
+create policy "own chats" on public.chats
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+```
+
+2. Change `storage.js` in the web app so `saveLocalChat`, `getLocalChats`, `getLocalChat` and `deleteLocalChat` write to and read from this table with the signed-in user's Supabase session (`window.shunnoSupabase`). Use the same chat shape (`id`, `title`, `messages`, `updatedAt`) so the current `script.js` keeps working. Keep IndexedDB only as an offline cache.
+3. After that, the APK can use the same table with the same user token and the same publishable key: pull the user's chats on login and push local changes. No extra table or per-device copy is needed.
 
 ## Download
 
