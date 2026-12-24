@@ -1,24 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- SHUNNO web day theme (supan-io/SHUNNO style.css :root) -->
-    <color name="shunno_bg">#F8FCFF</color>
+    <!-- SHUNNO brand colours (day) with a MagicOS 10 style soft glass layer -->
+    <color name="shunno_bg">#F1F8FB</color>
     <color name="shunno_surface">#E9FBFB</color>
     <color name="shunno_text">#176D70</color>
-    <color name="shunno_muted">#72999A</color>
+    <color name="shunno_muted">#6B9296</color>
     <color name="shunno_accent">#42CFC4</color>
+    <color name="shunno_accent_end">#2FB0E0</color>
     <color name="shunno_bubble_ai">#DFFFFC</color>
     <color name="shunno_stroke">#F2FFFFFF</color>
-    <color name="shunno_composer">#E9FBFB</color>
+    <color name="shunno_composer">#D9FFFFFF</color>
     <color name="shunno_error">#B00020</color>
     <color name="shunno_error_bg">#FDECEC</color>
     <color name="white">#FFFFFF</color>
     <color name="ic_launcher_background">#176D70</color>
 
+    <!-- Translucent glass surfaces -->
+    <color name="shunno_glass_top">#E6FFFFFF</color>
+    <color name="shunno_glass_bottom">#B8FFFFFF</color>
+    <color name="shunno_glass_soft">#99FFFFFF</color>
+    <color name="shunno_blob_1">#99A8F3EE</color>
+    <color name="shunno_blob_2">#8CB6E2FF</color>
+    <color name="shunno_blob_3">#80D6D0FF</color>
+
     <!-- Web bubbles and markdown colors -->
     <color name="shunno_bubble_user_start">#E5FFFC</color>
     <color name="shunno_bubble_user_end">#A9F5ED</color>
-    <color name="shunno_bubble_ai_start">#FFFFFF</color>
-    <color name="shunno_bubble_ai_end">#D8F8F5</color>
+    <color name="shunno_bubble_ai_start">#F5FFFFFF</color>
+    <color name="shunno_bubble_ai_end">#D2FFFFFF</color>
     <color name="shunno_bubble_user_text">#176D70</color>
     <color name="shunno_bubble_ai_text">#176D70</color>
     <color name="shunno_bubble_user_border">#F2FFFFFF</color>

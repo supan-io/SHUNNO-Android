@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- MagicOS style soft background: light base with big blurred colour clouds -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -8,11 +9,33 @@
     <item>
         <shape android:shape="rectangle">
             <gradient
-                android:centerX="0.2"
-                android:centerY="0.1"
-                android:endColor="@color/shunno_bg"
-                android:gradientRadius="700dp"
-                android:startColor="@color/shunno_surface"
+                android:centerX="0.12"
+                android:centerY="0.04"
+                android:endColor="#00000000"
+                android:gradientRadius="540dp"
+                android:startColor="@color/shunno_blob_1"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.96"
+                android:centerY="0.14"
+                android:endColor="#00000000"
+                android:gradientRadius="480dp"
+                android:startColor="@color/shunno_blob_2"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="1.0"
+                android:endColor="#00000000"
+                android:gradientRadius="560dp"
+                android:startColor="@color/shunno_blob_3"
                 android:type="radial" />
         </shape>
     </item>
