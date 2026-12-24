@@ -14,6 +14,7 @@ import com.shunno.app.ThemeManager
 import com.shunno.app.auth.AuthStore
 import com.shunno.app.auth.OAuthClient
 import com.shunno.app.data.ChatRepository
+import com.shunno.app.data.ChatSync
 import com.shunno.app.data.Conversation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -104,22 +105,35 @@ class ConversationsActivity : AppCompatActivity() {
 
     private fun loadConversations() {
         lifecycleScope.launch {
-            val conversations = withContext(Dispatchers.IO) {
-                repository.getConversations(userId)
+            // Show the local chats at once, then merge the server list when it arrives.
+            val local = withContext(Dispatchers.IO) {
+                runCatching { repository.getConversations(userId) }.getOrDefault(emptyList())
             }
-            adapter.submit(conversations)
-            val isEmpty = conversations.isEmpty()
-            emptyState.visibility = if (isEmpty) View.VISIBLE else View.GONE
-            conversationsList.visibility = if (isEmpty) View.GONE else View.VISIBLE
-            deleteAllButton.visibility = if (isEmpty) View.GONE else View.VISIBLE
+            showConversations(local)
+
+            withContext(Dispatchers.IO) {
+                ChatSync.syncAll(applicationContext)
+            }
+            val merged = withContext(Dispatchers.IO) {
+                runCatching { repository.getConversations(userId) }.getOrDefault(local)
+            }
+            showConversations(merged)
         }
+    }
+
+    private fun showConversations(conversations: List<Conversation>) {
+        adapter.submit(conversations)
+        val isEmpty = conversations.isEmpty()
+        emptyState.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        conversationsList.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        deleteAllButton.visibility = if (isEmpty) View.GONE else View.VISIBLE
     }
 
     private fun confirmDeleteConversation(conversation: Conversation) {
         val title = conversation.title.ifBlank { "New Chat" }
         MaterialAlertDialogBuilder(this)
             .setTitle("Delete chat?")
-            .setMessage("Do you want to delete \"$title\"?\nIts messages will be removed from this phone.")
+            .setMessage("Do you want to delete \"$title\"?\nIts messages will be removed from this phone and from your signed-in account.")
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Delete") { _, _ -> deleteConversation(conversation.id) }
             .show()
@@ -128,7 +142,7 @@ class ConversationsActivity : AppCompatActivity() {
     private fun deleteConversation(conversationId: Long) {
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
-                repository.deleteConversation(conversationId, userId)
+                ChatSync.deleteConversation(applicationContext, conversationId)
             }
             loadConversations()
         }
@@ -137,7 +151,7 @@ class ConversationsActivity : AppCompatActivity() {
     private fun confirmDeleteAll() {
         MaterialAlertDialogBuilder(this)
             .setTitle("Delete all chats?")
-            .setMessage("This removes all chats and their messages from this phone. This cannot be undone.")
+            .setMessage("This removes all chats and their messages from this phone and from your signed-in account. This cannot be undone.")
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Delete all") { _, _ -> deleteAllConversations() }
             .show()
@@ -146,7 +160,7 @@ class ConversationsActivity : AppCompatActivity() {
     private fun deleteAllConversations() {
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
-                repository.deleteAllConversations(userId)
+                ChatSync.deleteAll(applicationContext)
             }
             loadConversations()
         }
