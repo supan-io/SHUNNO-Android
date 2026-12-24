@@ -23,7 +23,9 @@ class ChatDatabase(context: Context) : SQLiteOpenHelper(
                 user_id TEXT NOT NULL,
                 title TEXT NOT NULL,
                 created_at INTEGER NOT NULL,
-                updated_at INTEGER NOT NULL
+                updated_at INTEGER NOT NULL,
+                remote_id TEXT,
+                pending INTEGER NOT NULL DEFAULT 0
             )
             """.trimIndent()
         )
@@ -42,6 +44,8 @@ class ChatDatabase(context: Context) : SQLiteOpenHelper(
         )
         db.execSQL("CREATE INDEX idx_conversations_user ON conversations(user_id, updated_at)")
         db.execSQL("CREATE INDEX idx_messages_conversation ON messages(conversation_id, id)")
+        db.execSQL(CREATE_REMOTE_INDEX)
+        db.execSQL(CREATE_PENDING_DELETES)
         db.execSQL(CREATE_NOTES)
         db.execSQL(CREATE_NOTES_INDEX)
         db.execSQL(CREATE_VIDEOS)
@@ -60,11 +64,29 @@ class ChatDatabase(context: Context) : SQLiteOpenHelper(
         if (oldVersion < 4) {
             db.execSQL("ALTER TABLE messages ADD COLUMN used_search INTEGER NOT NULL DEFAULT 0")
         }
+        if (oldVersion < 5) {
+            // Server sync columns. Old chats keep remote_id NULL and are pushed on the next sync.
+            db.execSQL("ALTER TABLE conversations ADD COLUMN remote_id TEXT")
+            db.execSQL("ALTER TABLE conversations ADD COLUMN pending INTEGER NOT NULL DEFAULT 0")
+            db.execSQL(CREATE_REMOTE_INDEX)
+            db.execSQL(CREATE_PENDING_DELETES)
+        }
     }
 
     private companion object {
         const val DATABASE_NAME = "shunno_chats.db"
-        const val DATABASE_VERSION = 4
+        const val DATABASE_VERSION = 5
+
+        const val CREATE_REMOTE_INDEX =
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_conversations_remote " +
+                "ON conversations(remote_id) WHERE remote_id IS NOT NULL"
+
+        val CREATE_PENDING_DELETES = """
+            CREATE TABLE IF NOT EXISTS pending_deletes (
+                remote_id TEXT PRIMARY KEY,
+                created_at INTEGER NOT NULL
+            )
+        """.trimIndent()
 
         val CREATE_NOTES = """
             CREATE TABLE IF NOT EXISTS notes (

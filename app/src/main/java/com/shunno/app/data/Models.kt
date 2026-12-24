@@ -3,7 +3,9 @@ package com.shunno.app.data
 data class Conversation(
     val id: Long,
     val title: String,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val remoteId: String? = null,
+    val pending: Boolean = false
 )
 
 data class Message(
@@ -18,6 +20,30 @@ data class Message(
 data class HistoryItem(
     val role: String,
     val content: String
+)
+
+// One message in the shared Supabase chat format used by the web app.
+data class SyncMessage(
+    val role: String,
+    val content: String,
+    val usedSearch: Boolean = false
+)
+
+// One row of public.shunno_chats on the server.
+data class RemoteChat(
+    val id: String,
+    val title: String,
+    val messages: List<SyncMessage>,
+    val updatedAt: Long
+)
+
+// A local chat ready to send to the server.
+data class ChatSnapshot(
+    val conversationId: Long,
+    val remoteId: String,
+    val title: String,
+    val updatedAt: Long,
+    val messages: List<SyncMessage>
 )
 
 data class Note(

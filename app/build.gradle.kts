@@ -21,8 +21,8 @@ android {
         applicationId = "com.shunno.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 10
-        versionName = "0.2.0"
+        versionCode = 11
+        versionName = "0.2.1"
     }
 
     signingConfigs {
