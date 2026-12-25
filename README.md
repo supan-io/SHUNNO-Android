@@ -10,6 +10,7 @@ The web app in `supan-io/SHUNNO` is not changed by this project.
 - Email login inside the app with a 6-digit code from Supabase Auth OTP. No browser opens.
 - Chat through the existing `https://shunno-delta.vercel.app/api/chat` endpoint. One request per message.
 - Chats are saved in a local SQLite database on the phone and synced with the SHUNNO web app for signed-in users. See "Chat sync" below.
+- New AI replies appear with a smooth pen-writing animation and a small ink nib at the writing point. See "Handwriting animation" below.
 - Notebook for plain-text notes inside the app. Notes use the same local SQLite database, newest first, with delete and auto-save. Notes make no network calls and stay on the phone only.
 - Video player for local videos. Pick a video with the Android file picker (no storage permission needed), keep a remembered list of picked videos, and play them in the app with Media3 ExoPlayer. The list is stored in the same local SQLite database. Videos stay on the phone only.
 - Files browser for one picked folder. Pick a folder with the Android folder picker and the app remembers that access. Browse folders and files, search the current folder, open a file with another app, rename or delete files. No storage permission is needed. Everything stays on the phone.
@@ -36,6 +37,19 @@ What the APK does:
 - Sync runs when the chat list opens (and after login) and on send/delete. There is no polling and no sync on each keystroke.
 - Errors are quiet. If a server call fails (offline, expired login, server error), the app keeps the local data and the chat UI keeps working. Unsent changes stay marked `pending = 1` and are pushed on the next sync.
 - SQLite schema v5 adds `conversations.remote_id`, `conversations.pending` and the `pending_deletes` table. The upgrade is additive; old chats, notes, videos and files are kept.
+
+## Handwriting animation (0.2.2)
+
+When a new AI reply arrives, the chat shows it as if a pen is writing it:
+
+- The reply text is revealed from left to right, line by line, in a deep blue-black ink colour. In night theme the ink is a light blue-white so it stays readable on the dark bubble.
+- A small glowing ink nib moves along the writing point, with a slight hand wobble.
+- Speed is about 26 to 35 characters per second. Long replies write faster (about 70 characters per second, capped at 9 seconds).
+- A tap on the bubble while it is writing shows the full reply at once. When writing ends, the text fades back to the normal bubble colour and stays selectable and copyable as before.
+- Only new AI replies animate. User messages, old chats loaded from SQLite, and chats pulled from the web do not animate.
+- Cost is low: the full text is laid out once and each frame only clips the draw and adds the nib. There is no bitmap per character, no polling, and the input bar stays free.
+
+The animation lives in `InkRevealTextView.kt` (a `TextView` subclass used only in the AI bubble).
 
 ## Download
 
