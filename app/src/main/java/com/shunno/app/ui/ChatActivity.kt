@@ -156,13 +156,27 @@ class ChatActivity : AppCompatActivity() {
         }
     }
 
-    private fun showMessages(messages: List<Message>) {
+    private fun showMessages(messages: List<Message>, animateId: Long = -1L) {
         adapter.submit(messages)
         welcomeState.visibility = if (messages.isEmpty()) View.VISIBLE else View.GONE
         if (messages.isNotEmpty()) {
+            val lastIndex = messages.size - 1
             messagesList.post {
-                messagesList.scrollToPosition(messages.size - 1)
+                messagesList.scrollToPosition(lastIndex)
+                if (animateId > 0L) startReplyAnimationAt(lastIndex, 0)
             }
+        }
+    }
+
+    // Start the pen reveal on the new AI reply once its view is laid out.
+    private fun startReplyAnimationAt(position: Int, attempt: Int) {
+        val holder = messagesList.findViewHolderForAdapterPosition(position)
+        val textView = holder?.itemView?.findViewById<View>(R.id.messageText)
+        val inkView = textView as? InkRevealTextView
+        if (inkView != null) {
+            inkView.startWriting()
+        } else if (attempt < 10) {
+            messagesList.postOnAnimation { startReplyAnimationAt(position, attempt + 1) }
         }
     }
 
@@ -242,17 +256,18 @@ class ChatActivity : AppCompatActivity() {
         if (result.isSuccess) {
             val reply = result.getOrThrow()
             try {
-                val loaded = withContext(Dispatchers.IO) {
-                    repository.addMessage(
+                val saved = withContext(Dispatchers.IO) {
+                    val newId = repository.addMessage(
                         conversationId,
                         userId,
                         "assistant",
                         reply.reply,
                         reply.usedSearch
                     )
-                    repository.getMessages(conversationId, userId)
+                    Pair(newId, repository.getMessages(conversationId, userId))
                 }
-                showMessages(loaded)
+                // Only the new reply gets the pen animation; loaded chats stay still.
+                showMessages(saved.second, animateId = saved.first)
                 pushCurrentChat()
                 lastFailedMessage = null
             } catch (_: Exception) {
