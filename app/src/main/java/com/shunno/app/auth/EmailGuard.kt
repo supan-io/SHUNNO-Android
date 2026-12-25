@@ -36,7 +36,7 @@ object EmailGuard {
         "mailforspam.com", "internxt.com", "fexbox.org", "fex.net", "tempmail.plus", "smailpro.com"
     )
 
-    private const val MSG_INVALID =
+    const val MSG_INVALID =
         "Email address thik nai. Check kore abar try korun.\n(Enter a valid email address.)"
     private const val MSG_TYPO =
         "Email er domain e bhul ache. Check kore abar try korun.\n(Check your email domain.)"
