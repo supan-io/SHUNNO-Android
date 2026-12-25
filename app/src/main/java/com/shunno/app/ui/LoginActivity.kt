@@ -3,7 +3,8 @@ package com.shunno.app.ui
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.util.Patterns
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
@@ -16,6 +17,7 @@ import com.google.android.material.button.MaterialButton
 import com.shunno.app.R
 import com.shunno.app.auth.AuthStore
 import com.shunno.app.auth.EmailAuthClient
+import com.shunno.app.auth.EmailGuard
 import com.shunno.app.auth.OAuthClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,6 +41,26 @@ class LoginActivity : AppCompatActivity() {
     private var handlingCallback = false
     private var busy = false
     private var pendingEmail: String? = null
+    private var cooldownUntil = 0L
+    private var cooldownNote: String? = null
+    private val cooldownHandler = Handler(Looper.getMainLooper())
+    private val cooldownTicker = object : Runnable {
+        override fun run() {
+            val leftMs = cooldownUntil - System.currentTimeMillis()
+            if (pendingEmail == null) return
+            if (leftMs <= 0L) {
+                codeHintText.text = codeHintBase() +
+                    "\nEkhon notun code pathate paren.\n(You can send a new code now.)"
+                return
+            }
+            val total = ((leftMs + 999) / 1000).toInt()
+            val clock = String.format("%02d:%02d", total / 60, total % 60)
+            val note = cooldownNote?.let { "$it " } ?: ""
+            codeHintText.text = codeHintBase() +
+                "\n${note}New code in $clock"
+            cooldownHandler.postDelayed(this, 1000)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_Shunno)
@@ -166,18 +188,32 @@ class LoginActivity : AppCompatActivity() {
         if (busy || handlingCallback) return
         hideError()
         val email = emailInput.text.toString().trim()
-        if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            showError("Email address thik nai. Check kore abar try korun.\n(Enter a valid email address.)")
+        val check = EmailGuard.validate(email)
+        if (!check.ok) {
+            showError(check.message)
             return
         }
         setBusy(true)
         lifecycleScope.launch {
+            // Server-side guard: rules are enforced by Supabase, not only here.
+            val guard = withContext(Dispatchers.IO) {
+                emailAuth.checkGuard(email)
+            }
+            if (!guard.allowed) {
+                setBusy(false)
+                if (guard.reason == "cooldown") {
+                    showCodeStep(email, guard.retryAfterSeconds, guard.message)
+                } else {
+                    showError(guard.message)
+                }
+                return@launch
+            }
             val result = withContext(Dispatchers.IO) {
                 emailAuth.sendCode(email)
             }
             setBusy(false)
             result.onSuccess {
-                showCodeStep(email)
+                showCodeStep(email, 15 * 60, null)
             }.onFailure {
                 showError(it.message ?: "Code pathate parlam na. Abar try korun.")
             }
@@ -211,19 +247,34 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun showCodeStep(email: String) {
+    private fun codeHintBase(): String =
+        "Code pathano hoyeche:\n${pendingEmail.orEmpty()}\nEmail check kore 6 digit code din.\n(Enter the 6-digit code from your email.)"
+
+    private fun showCodeStep(email: String, cooldownSeconds: Int = 0, note: String? = null) {
         pendingEmail = email
         emailStepGroup.visibility = View.GONE
         codeStepGroup.visibility = View.VISIBLE
-        codeHintText.text =
-            "Code pathano hoyeche:\n$email\nEmail check kore 6 digit code din.\n(Enter the 6-digit code from your email.)"
+        codeHintText.text = codeHintBase()
         codeInput.setText("")
         hideError()
         codeInput.requestFocus()
+        stopCooldown()
+        if (cooldownSeconds > 0) {
+            cooldownNote = note
+            cooldownUntil = System.currentTimeMillis() + cooldownSeconds * 1000L
+            cooldownHandler.post(cooldownTicker)
+        }
+    }
+
+    private fun stopCooldown() {
+        cooldownHandler.removeCallbacks(cooldownTicker)
+        cooldownUntil = 0L
+        cooldownNote = null
     }
 
     private fun showEmailStep() {
         if (busy || handlingCallback) return
+        stopCooldown()
         pendingEmail = null
         codeStepGroup.visibility = View.GONE
         emailStepGroup.visibility = View.VISIBLE
@@ -255,6 +306,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun openChats() {
+        stopCooldown()
         startActivity(Intent(this, ConversationsActivity::class.java))
         finish()
     }
