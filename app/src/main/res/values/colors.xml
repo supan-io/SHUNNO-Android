@@ -39,4 +39,7 @@
     <color name="shunno_divider">#9CCFD0</color>
     <color name="shunno_badge_bg">#1F3CB4AA</color>
     <color name="shunno_badge_stroke">#473CB4AA</color>
+
+    <!-- Deep blue-black fountain pen ink for the AI reply writing animation -->
+    <color name="shunno_ink">#1B2A52</color>
 </resources>

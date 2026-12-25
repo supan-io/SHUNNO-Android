@@ -38,4 +38,7 @@
     <color name="shunno_divider">#568DA0</color>
     <color name="shunno_badge_bg">#1F36E5FF</color>
     <color name="shunno_badge_stroke">#4736E5FF</color>
+
+    <!-- Light blue-white ink so the writing stays readable on the dark bubble -->
+    <color name="shunno_ink">#DCEBFF</color>
 </resources>
