@@ -15,6 +15,52 @@ class EmailAuthClient(private val store: AuthStore) {
         .writeTimeout(30, TimeUnit.SECONDS)
         .build()
 
+    data class GuardDecision(
+        val allowed: Boolean,
+        val reason: String,
+        val message: String,
+        val retryAfterSeconds: Int
+    )
+
+    // Server-side email guard. Call this before sendCode().
+    fun checkGuard(email: String): GuardDecision {
+        return try {
+            val body = JSONObject().put("email", email).toString()
+            val request = Request.Builder()
+                .url(EmailGuard.GUARD_URL)
+                .header("Content-Type", "application/json")
+                .post(body.toRequestBody(JSON))
+                .build()
+
+            client.newCall(request).execute().use { response ->
+                val text = response.body?.string().orEmpty()
+                val json = try {
+                    JSONObject(text)
+                } catch (_: Exception) {
+                    null
+                }
+                if (json == null || !json.has("allowed")) {
+                    return@use GuardDecision(false, "guard_unavailable", EmailGuard.MSG_GUARD_DOWN, 0)
+                }
+                val allowed = json.optBoolean("allowed", false)
+                val reason = json.optString("reason", if (allowed) "ok" else "invalid")
+                val message = json.optString("message").takeIf { it.isNotBlank() }
+                    ?: defaultGuardMessage(reason)
+                GuardDecision(allowed, reason, message, json.optInt("retry_after_seconds", 0))
+            }
+        } catch (_: Exception) {
+            GuardDecision(false, "guard_unavailable", EmailGuard.MSG_GUARD_DOWN, 0)
+        }
+    }
+
+    private fun defaultGuardMessage(reason: String): String = when (reason) {
+        "deleted" -> EmailGuard.MSG_DELETED
+        "cooldown" -> EmailGuard.MSG_COOLDOWN
+        "daily_limit" -> EmailGuard.MSG_DAILY
+        "guard_unavailable" -> EmailGuard.MSG_GUARD_DOWN
+        else -> EmailGuard.MSG_INVALID
+    }
+
     fun sendCode(email: String): Result<Unit> {
         return try {
             val body = JSONObject()
@@ -94,6 +140,9 @@ class EmailAuthClient(private val store: AuthStore) {
             httpCode == 429 || combined.contains("rate limit") || combined.contains("rate_limit") ||
                 combined.contains("too many") ->
                 "Onek bar code chawa hoyeche. Kichukkhon opekkha kore abar try korun.\n(Too many attempts. Wait a few minutes and try again.)"
+
+            combined.contains("deleted") ->
+                EmailGuard.MSG_DELETED
 
             combined.contains("provider") || combined.contains("disabled") ||
                 combined.contains("signups not allowed") || combined.contains("signup") && combined.contains("disabled") ->
